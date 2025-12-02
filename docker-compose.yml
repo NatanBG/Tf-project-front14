@@ -47,8 +47,12 @@ services:
       - IS_CONTAINER=TRUE
       - POSTGRES_HOST=postgres_host
       - POSTGRES_PORT=5432
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq_host:5672
+    ports:
+      - "8081:8081"
     depends_on:
       - postgres-container
+      - rabbitmq-container
     networks:
       app-network:
         aliases:
@@ -105,6 +109,23 @@ services:
         aliases:
             - postgres_host
 
+  #RABBITMQ
+  rabbitmq-container:
+    image: rabbitmq:3-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-project-volume:/var/lib/rabbitmq
+    networks:
+      app-network:
+        aliases:
+            - rabbitmq_host
+
 
 #OTHERS
 
@@ -116,3 +137,4 @@ volumes:
   pgdata-project-volume:
   nodemodules-project-volume:
   public-project-volume:
+  rabbitmq-project-volume:

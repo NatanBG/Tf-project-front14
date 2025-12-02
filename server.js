@@ -4,6 +4,7 @@ import chalk from 'chalk';
 import "./bootstrap/app.js"
 import routes from "./routes/routes.js";
 import initRelations from "./config/sequelize_relations.js";
+import "./_websocket.js"; // Iniciar servidor WebSocket
 
 /** Iniciar roteador */
 const app = express();

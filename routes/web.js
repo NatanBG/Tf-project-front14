@@ -20,6 +20,10 @@ export default (function () {
 
     router.get('/examples', JwtVerifyViewMiddleware, ViewExampleController);
 
+    router.get('/chat', (req, res) => {
+        res.render('chat', { pageTitle: 'Chat' });
+    });
+
     /** Servir o public estaticamente, tanto para arquivos como para os assets de frontend */
     // NÃO SERÁ CHAMADO CASO TENHA A CAMADA DE NGINX COM ARQUIVOS ESTÁTICOS
     router.use(express.static(path.join(CONSTANTS.DIR, 'public')));

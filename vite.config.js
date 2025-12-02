@@ -1,16 +1,20 @@
 // vite.config.ts
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
 
 const isProd = process.env.NODE_ENV === 'production';
 
 export default defineConfig(({ command, mode }) => {
+    const env = loadEnv(mode, process.cwd(), '');
     console.log(command);
     return {
         root: 'resources',
         plugins: [react()],
         base: (command === "build") ? '/build/' : '/',
+        define: {
+            'import.meta.env.API_DOMAIN': JSON.stringify(env.API_DOMAIN || 'http://localhost:8080'),
+        },
         server: {
             open: (process.env.IS_CONTAINER !== "TRUE"),
             hmr: true,
