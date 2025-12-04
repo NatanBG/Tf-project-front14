@@ -462,3 +462,117 @@ app-network
 | NGINX       | 80             | **8080**       | http://localhost:8080               |
 | PostgreSQL  | 5432           | **6789**       | usado por clients (beekeeper, dbeaver, ...)/ORM/CLI               |
 | Node Vite HMR    | 5173    | **5173** | http://localhost:5173  |
+
+---
+
+## 🔌 Servidor MCP (Model Context Protocol)
+
+O projeto inclui um servidor MCP que expõe ferramentas para acessar os produtos cadastrados. Este servidor segue o padrão Model Context Protocol e pode ser usado por clientes MCP compatíveis (como Claude Desktop, IDEs, etc).
+
+### 🚀 Como Executar o Servidor MCP
+
+```sh
+npm run mcp
+```
+
+### 🛠️ Ferramentas Disponíveis
+
+#### 1. `list_products` - Listar Produtos com Paginação
+
+Lista todos os produtos cadastrados com suporte a paginação e ordenação.
+
+**Parâmetros:**
+- `limit` (número, opcional): Número máximo de produtos a retornar (padrão: 10, máximo: 100)
+- `offset` (número, opcional): Número de produtos a pular para paginação (padrão: 0)
+- `orderBy` (string, opcional): Campo para ordenação - `id`, `name`, `price_times_thousand`, `created_at`, `updated_at` (padrão: `id`)
+- `order` (string, opcional): Direção da ordenação - `ASC` ou `DESC` (padrão: `ASC`)
+
+**Exemplo de resposta:**
+```json
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Produto Exemplo",
+      "price": 99.99,
+      "price_formatted": "R$ 99.99",
+      "created_at": "2025-01-15T10:30:00Z",
+      "updated_at": "2025-01-15T10:30:00Z"
+    }
+  ],
+  "pagination": {
+    "total": 50,
+    "limit": 10,
+    "offset": 0,
+    "has_next": true,
+    "next_offset": 10
+  }
+}
+```
+
+#### 2. `get_product` - Obter Produto por ID
+
+Obtém os detalhes de um produto específico pelo ID.
+
+**Parâmetros:**
+- `id` (número, obrigatório): ID do produto
+
+**Exemplo de resposta:**
+```json
+{
+  "product": {
+    "id": 1,
+    "name": "Produto Exemplo",
+    "price": 99.99,
+    "price_formatted": "R$ 99.99",
+    "created_at": "2025-01-15T10:30:00Z",
+    "updated_at": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+#### 3. `search_products` - Buscar Produtos por Nome
+
+Busca produtos por nome usando correspondência parcial (case-insensitive).
+
+**Parâmetros:**
+- `query` (string, obrigatório): Termo de busca para o nome do produto
+- `limit` (número, opcional): Número máximo de produtos a retornar (padrão: 10, máximo: 100)
+
+**Exemplo de resposta:**
+```json
+{
+  "query": "notebook",
+  "results": 3,
+  "products": [
+    {
+      "id": 5,
+      "name": "Notebook Dell",
+      "price": 3499.99,
+      "price_formatted": "R$ 3499.99",
+      "created_at": "2025-01-15T10:30:00Z",
+      "updated_at": "2025-01-15T10:30:00Z"
+    }
+  ]
+}
+```
+
+### 🔧 Configuração em Clientes MCP
+
+Para usar este servidor em clientes MCP (como Claude Desktop), adicione a seguinte configuração:
+
+```json
+{
+  "mcpServers": {
+    "unifaat-products": {
+      "command": "node",
+      "args": ["C:\\Users\\natan\\unifaat-frontend-project\\mcp-server.js"],
+      "env": {
+        "NODE_ENV": "production"
+      }
+    }
+  }
+}
+```
+
+**Nota:** Certifique-se de que o arquivo `.env` está configurado corretamente com as credenciais do banco de dados antes de iniciar o servidor MCP.
